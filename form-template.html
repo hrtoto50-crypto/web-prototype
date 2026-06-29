@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>增加活动 · 后台模板</title>
+<style>
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:-apple-system,"Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif; background:#f0f2f5; color:#303133; font-size:14px; line-height:1.5; padding:20px; }
+  .panel { background:#fff; border:1px solid #ebeef5; border-radius:6px; max-width:1180px; margin:0 auto; }
+  .panel-title { padding:16px 24px; border-bottom:1px solid #f0f0f0; font-size:16px; font-weight:600; }
+  .panel-body { padding:30px 40px 36px; }
+
+  .row { display:flex; align-items:flex-start; margin-bottom:22px; }
+  .label { width:130px; flex-shrink:0; text-align:right; padding-right:14px; color:#606266; padding-top:7px; white-space:nowrap; }
+  .label.req::before { content:"*"; color:#f56c6c; margin-right:4px; }
+  .ctrl { flex:1; padding-top:4px; }
+
+  .inp { height:34px; border:1px solid #dcdfe6; border-radius:4px; padding:0 11px; font-size:14px; color:#606266; outline:none; width:240px; }
+  .inp:focus { border-color:#409EFF; }
+  .inp.sm { width:150px; }
+  .inp.lg { width:420px; }
+  .inp:disabled { background:#f5f7fa; color:#c0c4cc; cursor:not-allowed; }
+  select.inp { width:200px; background:#fff; }
+
+  .rd, .ck { display:inline-flex; align-items:center; cursor:pointer; margin-right:26px; color:#606266; }
+  .rd input, .ck input { margin-right:7px; width:15px; height:15px; accent-color:#409EFF; cursor:pointer; }
+  .rd.dim, .ck.dim { color:#c0c4cc; }
+
+  .info { display:inline-flex; width:15px; height:15px; border-radius:50%; background:#c0c4cc; color:#fff; font-size:11px; align-items:center; justify-content:center; margin-right:8px; cursor:help; vertical-align:middle; }
+
+  .sub-inp { margin-top:12px; }
+  .tilde { margin:0 10px; color:#909399; }
+
+  /* 派发金额 */
+  .pay-block { display:flex; align-items:flex-start; margin-bottom:20px; }
+  .pay-block > .ck { margin-top:7px; width:96px; margin-right:14px; }
+  .pay-opts > div { display:flex; align-items:center; margin-bottom:12px; }
+  .pay-opts > div:last-child { margin-bottom:0; }
+
+  /* 上传 */
+  .uploads { display:flex; gap:34px; }
+  .upbox { width:170px; text-align:center; }
+  .upframe { border:1px solid #999; height:96px; display:flex; align-items:center; justify-content:center; text-align:center; font-size:12px; color:#777; line-height:1.6; padding:6px; }
+  .upbtn { display:inline-block; margin-top:10px; background:#409EFF; color:#fff; font-size:13px; padding:6px 16px; border-radius:4px; cursor:pointer; }
+
+  .footer { text-align:center; padding:24px 0 6px; }
+  .btn-save { background:#409EFF; color:#fff; border:none; font-size:15px; padding:9px 36px; border-radius:4px; cursor:pointer; }
+  .btn-save:hover { opacity:.9; }
+  hr.sep { border:none; border-top:1px solid #f0f0f0; margin:26px 0; }
+</style>
+</head>
+<body>
+<div class="panel">
+  <div class="panel-title">增加活动</div>
+  <div class="panel-body">
+
+    <!-- ===== 图1 ===== -->
+    <div class="row">
+      <div class="label">活动分类</div>
+      <div class="ctrl"><select class="inp"><option>综合</option></select></div>
+    </div>
+    <div class="row">
+      <div class="label">活动类型</div>
+      <div class="ctrl"><select class="inp"><option>注册送彩金</option></select></div>
+    </div>
+    <div class="row">
+      <div class="label">活动名称</div>
+      <div class="ctrl">
+        <label class="rd"><input type="radio" name="actname" checked onclick="document.getElementById('actNameInp').disabled=true">系统默认</label>
+        <label class="rd"><input type="radio" name="actname" onclick="document.getElementById('actNameInp').disabled=false">自定义</label>
+        <div class="sub-inp"><input id="actNameInp" class="inp lg" placeholder="注册送彩金" disabled></div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="label">活动时间</div>
+      <div class="ctrl">
+        <label class="rd"><input type="radio" name="acttime" checked>永久</label>
+        <label class="rd dim"><input type="radio" name="acttime">自定义</label>
+      </div>
+    </div>
+    <div class="row">
+      <div class="label">重置方式</div>
+      <div class="ctrl">
+        <label class="rd"><input type="radio" name="reset" checked>一次性</label>
+        <label class="rd dim"><input type="radio" name="reset">循环</label>
+      </div>
+    </div>
+    <div class="row">
+      <div class="label">派发方式</div>
+      <div class="ctrl">
+        <label class="rd"><input type="radio" name="send" checked>自动派发</label>
+        <label class="rd dim"><input type="radio" name="send">玩家申请</label>
+      </div>
+    </div>
+    <div class="row">
+      <div class="label">审核方式</div>
+      <div class="ctrl">
+        <label class="rd"><input type="radio" name="audit" checked>系统(周期内)</label>
+        <label class="rd dim"><input type="radio" name="audit">系统(过期时)</label>
+        <label class="rd dim"><input type="radio" name="audit">人工审核</label>
+      </div>
+    </div>
+    <div class="row">
+      <div class="label">派奖时间</div>
+      <div class="ctrl">
+        <label class="rd"><input type="radio" name="paytime" checked>立即到账</label>
+        <label class="rd dim"><input type="radio" name="paytime">延迟到账</label>
+      </div>
+    </div>
+    <div class="row">
+      <div class="label">奖励作废</div>
+      <div class="ctrl">
+        <span class="info" title="奖励作废规则说明">i</span>
+        <label class="rd dim"><input type="radio" name="void">过期自动派发</label>
+        <label class="rd dim"><input type="radio" name="void">过期作废</label>
+        <label class="rd dim"><input type="radio" name="void">奖励保留天数自动派发</label>
+        <label class="rd"><input type="radio" name="void" checked>奖励保留天数作废</label>
+      </div>
+    </div>
+    <div class="row">
+      <div class="label">奖励领取过期天数</div>
+      <div class="ctrl"><input class="inp" style="width:120px;" value="0"></div>
+    </div>
+    <div class="row">
+      <div class="label">稽核倍数</div>
+      <div class="ctrl"><input class="inp" style="width:120px;" value="1"></div>
+    </div>
+    <div class="row">
+      <div class="label">参与条件</div>
+      <div class="ctrl"><label class="rd"><input type="radio" name="join" checked>新注册会员(活动时间内注册玩家)</label></div>
+    </div>
+
+    <hr class="sep">
+
+    <!-- ===== 图2 ===== -->
+    <div class="row">
+      <div class="label">派发条件</div>
+      <div class="ctrl"><label class="rd"><input type="radio" name="cond" checked>注册即送</label></div>
+    </div>
+
+    <div class="row">
+      <div class="label">派发金额</div>
+      <div class="ctrl">
+        <!-- 普通用户 -->
+        <div class="pay-block">
+          <label class="ck"><input type="checkbox">普通用户</label>
+          <div class="pay-opts">
+            <div><label class="rd"><input type="radio" name="amt1" checked>固定金额</label><input class="inp sm"></div>
+            <div><label class="rd"><input type="radio" name="amt1">随机金额</label><input class="inp sm"><span class="tilde">—</span><input class="inp sm"></div>
+          </div>
+        </div>
+        <!-- 渠道厂商 -->
+        <div class="pay-block">
+          <label class="ck"><input type="checkbox">渠道厂商</label>
+          <div class="pay-opts">
+            <div>
+              <label class="rd"><input type="radio" name="chmode" checked>渠道快捷筛选</label>
+              <select class="inp" style="width:230px;"><option>渠道快捷筛选（交互请用下拉多选框）</option></select>
+              <label class="rd" style="margin-left:24px;"><input type="radio" name="chmode">请输入渠道码</label>
+              <input class="inp" style="width:230px;" placeholder='请输入渠道码，以"逗号"隔开'>
+            </div>
+            <div><label class="rd"><input type="radio" name="amt2" checked>固定金额</label><input class="inp sm"></div>
+            <div><label class="rd"><input type="radio" name="amt2">随机金额</label><input class="inp sm"><span class="tilde">—</span><input class="inp sm"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <hr class="sep">
+
+    <!-- ===== 图3 ===== -->
+    <div class="row">
+      <div class="label">申领终端</div>
+      <div class="ctrl" style="display:flex; flex-wrap:wrap; gap:8px 22px;">
+        <label class="ck"><input type="checkbox">苹果H5</label>
+        <label class="ck"><input type="checkbox">安卓H5</label>
+        <label class="ck"><input type="checkbox">PWA</label>
+        <label class="ck"><input type="checkbox">APK</label>
+        <label class="ck"><input type="checkbox">苹果包</label>
+        <label class="ck"><input type="checkbox">苹果书签</label>
+        <label class="ck"><input type="checkbox">APK上架包</label>
+        <label class="ck"><input type="checkbox">电脑系统</label>
+      </div>
+    </div>
+    <div class="row">
+      <div class="label">稽核限定平台</div>
+      <div class="ctrl">
+        <label class="rd"><input type="radio" name="auplat" checked>不限制</label>
+        <label class="rd"><input type="radio" name="auplat">仅限以下平台</label>
+      </div>
+    </div>
+    <div class="row">
+      <div class="label">icon配置开启</div>
+      <div class="ctrl">
+        <label class="ck"><input type="checkbox" checked>注册按钮右上角</label>
+        <label class="ck"><input type="checkbox" checked>注册弹窗按钮区</label>
+        <label class="ck"><input type="checkbox" checked>更多菜单按钮区</label>
+      </div>
+    </div>
+    <div class="row">
+      <div class="label"></div>
+      <div class="ctrl">
+        <div class="uploads">
+          <div class="upbox">
+            <div class="upframe">注册按钮右上角预览<br>100*100（ui提供尺寸）</div>
+            <span class="upbtn">上传图片</span>
+          </div>
+          <div class="upbox">
+            <div class="upframe">注册弹窗按钮区预览<br>100*100（ui提供尺寸）</div>
+            <span class="upbtn">上传图片</span>
+          </div>
+          <div class="upbox">
+            <div class="upframe">更多菜单按钮区预览<br>100*100（ui提供尺寸）</div>
+            <span class="upbtn">上传图片</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer"><button class="btn-save">保存</button></div>
+
+  </div>
+</div>
+
+<!-- ============ 需求规则说明表 ============ -->
+<style>
+  .spec { max-width:1180px; margin:30px auto 40px; background:#fff; border:1px solid #ebeef5; border-radius:6px; overflow:hidden; }
+  .spec h2 { font-size:16px; padding:16px 24px; border-bottom:1px solid #f0f0f0; }
+  table.spec-t { width:100%; border-collapse:collapse; font-size:13px; color:#303133; }
+  table.spec-t th, table.spec-t td { border:1px solid #e4e7ed; padding:12px 14px; vertical-align:top; text-align:left; }
+  table.spec-t th { background:#fafafa; font-weight:600; text-align:center; }
+  table.spec-t .c-name { width:140px; text-align:center; font-weight:600; color:#409EFF; white-space:nowrap; }
+  table.spec-t .c-shot { width:280px; color:#c0c4cc; }
+  table.spec-t td.rule { white-space:pre-line; line-height:1.7; }
+  table.spec-t tr:nth-child(even) td { background:#fcfcfd; }
+  .pt-trans { color:#c0392b; }
+</style>
+<div class="spec">
+  <h2>活动配置字段说明</h2>
+  <table class="spec-t">
+    <thead>
+      <tr><th class="c-name">活动配置字段名称</th><th>规则</th><th class="c-shot">截图</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="c-name">活动分类</td>
+        <td class="rule">默认显示"综合"，只有综合一个选项。</td>
+        <td class="c-shot"></td>
+      </tr>
+      <tr>
+        <td class="c-name">活动类型</td>
+        <td class="rule">下拉单选。该活动类型叫："注册送彩金"。</td>
+        <td class="c-shot"></td>
+      </tr>
+      <tr>
+        <td class="c-name">活动名称</td>
+        <td class="rule">1、单选按钮，默认选中："系统默认"，选项：系统默认、自定义。
+2、自定义：自己输入活动名称。
+自定义时，活动名称输入框是必填，为空则提示："请输入活动名称"。</td>
+        <td class="c-shot"></td>
+      </tr>
+      <tr>
+        <td class="c-name">活动时间</td>
+        <td class="rule">1、单选按钮，默认选中"永久"，选项：永久、自定义。
+2、选中自定义时，需要填写活动时间和展示时间，且都是必填。</td>
+        <td class="c-shot">选中"自定义"后展开：开始日期 — 结束日期、展示时间。</td>
+      </tr>
+      <tr>
+        <td class="c-name">重置方式</td>
+        <td class="rule">单选按钮，默认选中"一次性"，选项：循环（置灰不可点击）。</td>
+        <td class="c-shot"></td>
+      </tr>
+      <tr>
+        <td class="c-name">派发方式</td>
+        <td class="rule">单选按钮，默认选中"自动派发"，选项：自动派发、玩家申请（置灰不可点击）。</td>
+        <td class="c-shot"></td>
+      </tr>
+      <tr>
+        <td class="c-name">审核方式</td>
+        <td class="rule">单选按钮，默认选中"系统（周期内）"，选项：系统（周期内）、系统（过期时）（置灰不可点击）、人工审核（置灰不可点击）。
+系统（周期内）：满足活动条件时，系统自动判断是否达到要求，无需人工审核。</td>
+        <td class="c-shot"></td>
+      </tr>
+      <tr>
+        <td class="c-name">派奖时间</td>
+        <td class="rule">1、单选按钮，默认选中"立即到账"，选项：立即到账、延迟到账（置灰不可选择）。
+2、立即到账：即奖励立即到账。</td>
+        <td class="c-shot"></td>
+      </tr>
+      <tr>
+        <td class="c-name">奖励作废</td>
+        <td class="rule">1、单选按钮，默认选中"奖励保留天数作废"，选项分为：过期自动作废（置灰不可选择）、过期作废（置灰不可选择）、奖励保留天数自动派发（置灰不可选择）、奖励保留天数作废。
+2、奖励保留天数作废：满足奖励要求后，无论活动是否结束，玩家不手动领取奖励 n 天后自动作废。</td>
+        <td class="c-shot"></td>
+      </tr>
+      <tr>
+        <td class="c-name">奖励领取过期天数</td>
+        <td class="rule">1、输入框，系统默认是 0，若删除内容会显示暗文提示："0或空为不会过期"。
+2、输入框只能输入 0 和正整数。</td>
+        <td class="c-shot"></td>
+      </tr>
+      <tr>
+        <td class="c-name">稽核倍数</td>
+        <td class="rule">指活动奖励所需的稽核有效投注倍数。
+输入框，必填，默认 1 倍。</td>
+        <td class="c-shot"></td>
+      </tr>
+      <tr>
+        <td class="c-name">参与条件</td>
+        <td class="rule">1、单选按钮，默认选中"新注册会员（活动时间内注册玩家）"，只有这一个选项。
+2、表示在活动时间范围内注册的会员才可以参与。</td>
+        <td class="c-shot"></td>
+      </tr>
+      <tr>
+        <td class="c-name">派发条件</td>
+        <td class="rule">1、单选配置，仅可选择一种派发条件。
+2、用户满足所选条件后，系统自动发放奖励。
+3、发放条件以用户首次完成对应操作时触发。</td>
+        <td class="c-shot"></td>
+      </tr>
+      <tr>
+        <td class="c-name">派发金额</td>
+        <td class="rule">支持以下两种方式，多选配置。
+
+针对（普通用户）二选一配置：
+1. 固定金额
+用户满足派奖条件后，获得固定金额奖励。
+规则说明：
+输入单个奖励金额。
+支持输入整数或保留 2 位小数。
+输入值必须大于 0。
+所有符合条件的用户获得相同奖励金额。
+
+2. 随机金额
+用户满足派奖条件后，在设定范围内随机获得奖励金额。
+规则说明：
+需配置最小金额与最大金额。
+支持输入整数或保留 2 位小数。
+最小金额必须小于最大金额。
+系统在配置区间内随机生成奖励金额进行派发。
+随机结果保留 2 位小数。
+
+针对（渠道厂商）二选一配置：
+1. 下拉框选多个快捷渠道，默认所有渠道。
+2. 输入框直接针对单一渠道推广码，以逗号隔开。
+
+普通用户：官网直属客户，即使官网也有渠道码、渠道链接，都属于直属（需要整理一份域名清单）。
+渠道用户：
+1. 绑定渠道码
+2. 绑定渠道链接
+3. 比如涉及到邀请好友，代理邀请涵盖有渠道码的这一批。
+
+金额部分可参考上方固定金额和随机金额规则即可。</td>
+        <td class="c-shot"></td>
+      </tr>
+      <tr>
+        <td class="c-name">额外奖励</td>
+        <td class="rule">采用针对注册后首次充值进来的金额，开放其余活动下免费赠送的次数。
+此配置采取阶梯式。
+因为在注册后赠送的奖金无法直接玩游戏，所以这里需要用户再存一笔，根据用户首存的这一笔决定送这个追加奖励。
+例子：首次充值大于等于 5，赠送 1 次；
+首次充值大于等于 50，赠送 2 次。
+以上金额只赠送一次，只看用户首次充值金额。如果用户过往有过充值那就不派发。
+可以置空不再配置，即该活动不追加其他活动的奖励。</td>
+        <td class="c-shot"></td>
+      </tr>
+      <tr>
+        <td class="c-name">申请终端</td>
+        <td class="rule">复选框，默认都不选中，选项：苹果H5、安卓H5、PWA、苹果包。</td>
+        <td class="c-shot"></td>
+      </tr>
+      <tr>
+        <td class="c-name">稽核限定平台</td>
+        <td class="rule">单选按钮，默认选中"不限制"，分为：不限制、仅限以下平台。
+不限制：任何场馆的有效投注，都可以消耗稽核。
+仅限以下平台：仅勾选的场馆或者游戏的有效投注，才可以消耗稽核。</td>
+        <td class="c-shot"></td>
+      </tr>
+      <tr>
+        <td class="c-name">icon配置开关</td>
+        <td class="rule">icon配置开启
+用于配置注册送彩金活动在前端的展示位置。
+配置项：
+· 注册按钮右上角
+· 注册弹窗按钮区
+· 更多菜单按钮区
+规则说明：
+支持多选。勾选后显示对应活动 Icon。
+每个展示位置可单独上传图片。
+
+图片上传
+用于配置活动展示图片。
+规则说明：
+支持上传图片并实时预览。
+图片尺寸按 UI 规范要求上传。
+重新上传后覆盖原图片。
+尽量保持 ≤ 300KB 以内。</td>
+        <td class="c-shot"></td>
+      </tr>
+      <tr>
+        <td class="c-name">数据关联</td>
+        <td class="rule">1、注册奖励产生后需体现在活动报表中，注册奖励翻译：<span class="pt-trans">Bônus de Registro</span>，按现有规则暂时即可。
+2、注册送金的统计数据需要纳入在后台这些模块的活动数据统计中：
+全局报表：优惠统计
+会员账变：会员详情
+报表查询：日汇总数据、每日用户数据、会员明细报表、公司盈亏汇总、推广渠道统计、每日推广渠道统计。</td>
+        <td class="c-shot"></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+</body>
+</html>

@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>转盘引导活动 · 后台管理原型</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #f0f2f5; color: #303133; font-size: 14px; line-height: 1.5;
+  }
+  .topbar {
+    height: 40px; background: #fff; border-bottom: 1px solid #e4e7ed;
+    display: flex; align-items: center; padding: 0 12px; gap: 8px;
+  }
+  .topbar .home { color: #606266; padding: 0 10px; }
+  .topbar .tab-open {
+    background: #409EFF; color: #fff; height: 28px; border-radius: 3px;
+    display: flex; align-items: center; padding: 0 12px; font-size: 13px;
+  }
+  .topbar .tab-open .x { margin-left: 8px; opacity: .8; }
+  .subtabs {
+    background: #fff; display: flex; padding: 8px 16px 0; gap: 4px;
+    border-bottom: 1px solid #e4e7ed;
+  }
+  .subtabs .t {
+    padding: 8px 18px; cursor: pointer; font-size: 14px; color: #606266;
+    border: 1px solid transparent; border-bottom: none; border-radius: 4px 4px 0 0;
+  }
+  .subtabs .t:hover { color: #409EFF; }
+  .subtabs .t.active {
+    color: #409EFF; background: #fff; border-color: #e4e7ed;
+    position: relative; top: 1px; font-weight: 600;
+  }
+  .wrap { padding: 16px; max-width: 960px; }
+  .page-head {
+    display: flex; justify-content: space-between; align-items: center;
+    background: #fff; padding: 14px 20px; border-radius: 4px; margin-bottom: 14px;
+    border: 1px solid #ebeef5;
+  }
+  .page-head h2 { font-size: 16px; font-weight: 600; }
+  .card {
+    background: #fff; border: 1px solid #ebeef5; border-radius: 4px;
+    margin-bottom: 14px; overflow: hidden;
+  }
+  .card-title {
+    padding: 12px 20px; border-bottom: 1px solid #f0f0f0; font-weight: 600;
+    font-size: 14px; display: flex; align-items: center;
+  }
+  .card-title::before {
+    content: ""; width: 3px; height: 14px; background: #409EFF;
+    margin-right: 8px; border-radius: 2px;
+  }
+  .card-body { padding: 18px 20px; }
+  .row { display: flex; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 6px 4px; }
+  .row:last-child { margin-bottom: 0; }
+  .label { width: 110px; text-align: right; color: #606266; padding-right: 14px; flex-shrink: 0; }
+  .label.req::before { content: ""; margin-right: 0; }
+  .bl { width:140px !important; text-align:left !important; padding-left:16px; padding-right:0; position:relative; }
+  .bl.req::before { position:absolute; left:0; margin:0; }
+  .inp {
+    height: 32px; border: 1px solid #dcdfe6; border-radius: 4px;
+    padding: 0 10px; font-size: 14px; color: #606266; outline: none; width: 200px;
+  }
+  .inp:focus { border-color: #409EFF; }
+  .inp:disabled { background:#f5f7fa; color:#c0c4cc; cursor:not-allowed; border-color:#e4e7ed; }
+  .inp.sm { width: 80px; }
+  .inp.mid { width: 120px; }
+  .txt { color: #606266; }
+  .suffix { color: #909399; margin: 0 14px 0 6px; }
+  .tilde { margin: 0 8px; color: #909399; }
+  .switch {
+    width: 46px; height: 24px; background: #dcdfe6; border-radius: 12px;
+    position: relative; cursor: pointer; transition: .3s; flex-shrink: 0;
+  }
+  .switch::after {
+    content: ""; width: 18px; height: 18px; background: #fff; border-radius: 50%;
+    position: absolute; top: 3px; left: 3px; transition: .3s;
+  }
+  .switch.on { background: #409EFF; }
+  .switch.on::after { left: 25px; }
+  .switch-wrap { display: flex; align-items: center; gap: 10px; }
+  .ck, .rd { display: inline-flex; align-items: center; cursor: pointer; margin-right: 20px; color: #606266; }
+  .ck input, .rd input { margin-right: 6px; width: 15px; height: 15px; accent-color: #409EFF; cursor: pointer; }
+  .cond-group { border: 1px dashed #e4e7ed; border-radius: 4px; padding: 14px 16px; margin-bottom: 14px; }
+  .cond-group:last-child { margin-bottom: 0; }
+  .cond-group .gname { color: #409EFF; font-weight: 600; margin-bottom: 12px; font-size: 13px; }
+  .progress-block { border: 1px dashed #e4e7ed; border-radius: 4px; padding: 14px 16px; margin-bottom: 14px; }
+  .progress-block:last-child { margin-bottom: 0; }
+  .progress-block .pname {
+    font-weight: 600; margin-bottom: 12px; display: inline-block;
+    background: #ecf5ff; color: #409EFF; padding: 3px 10px; border-radius: 3px; font-size: 13px;
+  }
+  .unlock-row { display: flex; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 4px; }
+  .unlock-row:last-child { margin-bottom: 0; }
+  .note { color: #e6a23c; font-size: 13px; background:#fdf6ec; border:1px solid #faecd8; padding:6px 12px; border-radius:4px; display:inline-block; }
+  .help { position:relative; display:inline-block; width:16px; height:16px; line-height:15px; text-align:center; border-radius:50%; background:#c0c4cc; color:#fff; font-size:11px; margin-left:6px; cursor:help; }
+  .help::after { content: attr(data-tip); position:absolute; left:50%; bottom:150%; transform:translateX(-50%); background:#303133; color:#fff; padding:8px 12px; border-radius:6px; font-size:13px; line-height:1.6; text-align:left; white-space:normal; width:max-content; max-width:240px; opacity:0; visibility:hidden; transition:opacity .15s; z-index:100; pointer-events:none; box-shadow:0 2px 8px rgba(0,0,0,.2); }
+  .help:hover::after { opacity:1; visibility:visible; }
+  .footer { text-align: center; padding: 18px; }
+  .btn {
+    height: 36px; padding: 0 22px; border-radius: 4px; font-size: 14px;
+    cursor: pointer; border: 1px solid #dcdfe6; background: #fff; color: #606266; margin: 0 6px;
+  }
+  .btn.primary { background: #409EFF; border-color: #409EFF; color: #fff; }
+  .btn:hover { opacity: .88; }
+  .placeholder { color:#909399; text-align:center; padding:60px 20px; }
+  .subtabs2 { display:flex; gap:8px; margin-bottom:14px; }
+  .t2 { padding:8px 20px; background:#fff; border:1px solid #dcdfe6; border-radius:4px; cursor:pointer; color:#606266; font-size:14px; }
+  .t2:hover { color:#409EFF; }
+  .t2.active { color:#409EFF; border-color:#409EFF; background:#ecf5ff; font-weight:600; }
+  .rule-view { display:none; }
+  .rule-view.show { display:block; }
+  .wheel-table { border-collapse:collapse; width:100%; }
+  .wheel-table th { background:#fafafa; border:1px solid #ebeef5; padding:12px 8px; font-weight:600; color:#606266; font-size:13px; }
+  .wheel-table td { border:1px solid #ebeef5; padding:10px 8px; text-align:center; color:#606266; }
+  .wheel-table td input { width:88%; height:32px; border:1px solid #dcdfe6; border-radius:4px; padding:0 10px; outline:none; color:#606266; }
+  .color-box { display:inline-block; width:42px; height:22px; border-radius:3px; }
+  .link { color:#409EFF; cursor:pointer; }
+  .total-prob { color:#909399; font-size:13px; margin-top:8px; }
+  .upload-col { width:190px; }
+  .upload-title { color:#409EFF; font-weight:600; text-align:center; margin-bottom:10px; }
+  .upload-meta { color:#a0a4ab; font-size:12px; line-height:1.9; margin-bottom:12px; }
+  .rec-view { display:none; }
+  .rec-view.show { display:block; }
+  .search-bar { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-bottom:12px; }
+  .toolbar { text-align:right; margin-bottom:10px; color:#909399; }
+  .toolbar .ic { display:inline-block; margin-left:16px; cursor:pointer; }
+  .rtable { border-collapse:collapse; width:100%; }
+  .rtable th { background:#fafafa; border-bottom:2px solid #ebeef5; padding:14px 10px; color:#606266; font-weight:600; font-size:13px; text-align:center; white-space:nowrap; }
+  .rtable td { border-bottom:1px solid #f0f0f0; padding:14px 10px; text-align:center; color:#606266; font-size:13px; white-space:nowrap; }
+  .rtable tbody tr:hover td { background:#fafcff; }
+  .tz-note { color:#f56c6c; font-size:12px; }
+  .pager { text-align:right; color:#909399; font-size:13px; margin-top:16px; }
+  .page-num { background:#409EFF; color:#fff; padding:3px 9px; border-radius:3px; margin:0 4px; }
+  .mview { display:none; }
+  .mview.show { display:block; }
+  .wide-inp { flex:1; height:36px; border:1px solid #dcdfe6; border-radius:4px; padding:0 10px; outline:none; color:#606266; }
+  .wide-inp:focus { border-color:#409EFF; }
+  .collapse-item { border:1px solid #ebeef5; border-radius:4px; padding:14px 18px; }
+  .collapse-head { display:flex; align-items:center; cursor:pointer; }
+  .collapse-head .arrow { color:#909399; font-size:18px; margin-right:10px; transition:transform .2s; display:inline-block; }
+  .collapse-head .arrow.open { transform:rotate(90deg); }
+  .collapse-title { font-weight:600; color:#303133; }
+  .collapse-sub { color:#a0a4ab; font-size:12px; margin-top:6px; margin-left:28px; }
+  .wtree-panel { position:fixed; left:985px; right:8px; top:118px; bottom:12px; overflow:auto; background:#fff; border:1px solid #d8d8d8; border-radius:8px; padding:14px 16px; z-index:50; color:#333; box-shadow:0 2px 12px rgba(0,0,0,.15); }
+  .wtree-panel .pt { font-weight:700; color:#16a34a; margin-bottom:10px; font-size:13px; }
+  .wtree, .wtree ul { list-style:none; margin:0; padding:0; }
+  .wtree ul { margin-left:13px; padding-left:12px; border-left:1px dashed #bbb; }
+  .wtree li { position:relative; padding:3px 0 3px 10px; line-height:1.55; }
+  .wtree li::before { content:""; position:absolute; left:-12px; top:11px; width:10px; border-top:1px dashed #bbb; }
+  .wtree > li { padding-left:0; margin-bottom:6px; }
+  .wtree > li::before { display:none; }
+  .wtree .n { font-size:12px; color:#333; }
+  .wtree .head { font-weight:700; color:#197a35; font-size:13px; }
+  .wtree .r { color:#c0392b; }
+  .pdoc { position:fixed; left:12px; top:90px; width:248px; background:#fffbe6; border:1px solid #ffe08a; border-radius:8px; padding:12px 14px; font-size:12px; line-height:1.7; color:#5a4500; z-index:300; box-shadow:0 2px 10px rgba(0,0,0,.15); max-height:calc(100vh - 110px); overflow:auto; }
+  .pdoc .pt { font-weight:700; margin-bottom:8px; color:#aa7700; font-size:13px; }
+  .pdoc p { margin-bottom:11px; }
+  .pdoc p:last-child { margin-bottom:0; }
+  .pdoc b { color:#9a3000; }
+  .view { display: none; }
+  .view.show { display: block; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <span class="home">首页</span>
+  <span class="tab-open">活动列表 <span class="x">×</span></span>
+</div>
+
+<div class="subtabs">
+  <div class="t" onclick="ph(this)">活动列表</div>
+  <div class="t" onclick="ph(this)">存款基金</div>
+  <div class="t" onclick="showView('manage', this)">大转盘管理</div>
+  <div class="t" onclick="showView('record', this)">大转盘记录</div>
+  <div class="t active" onclick="showView('guide', this)">注册充值转化大转盘</div>
+</div>
+
+<!-- ============ 大转盘管理 ============ -->
+<div class="view" id="view-manage">
+<div class="wrap">
+
+  <div class="subtabs2">
+    <div class="t2 active" onclick="showM('base', this)">基础规则</div>
+    <div class="t2" onclick="showM('get', this)">获取规则</div>
+    <div class="t2" onclick="showM('wheel', this)">转盘规则</div>
+    <div class="t2" onclick="showM('entry', this)">入口规则</div>
+  </div>
+
+  <!-- 基础规则（图2） -->
+  <div class="mview show" id="m-base">
+    <div class="card"><div class="card-body">
+      <div class="row">
+        <div class="label" style="width:170px; white-space:nowrap;">转盘功能开关</div>
+        <div class="switch" onclick="this.classList.toggle('on')"></div>
+      </div>
+      <div class="row">
+        <div class="label" style="width:170px; white-space:nowrap;">轮盘周期</div>
+        <label class="rd"><input type="radio" name="cycle">限时</label>
+        <label class="rd"><input type="radio" name="cycle" checked>永久</label>
+      </div>
+      <div class="row" style="margin-bottom:4px;">
+        <div class="label" style="width:170px; white-space:nowrap;">展示时间</div>
+        <input class="inp" style="width:230px;" value="2026-04-24 00:00:00"><span class="txt" style="margin-left:8px;">~ 永久</span>
+      </div>
+      <div class="row">
+        <div class="label" style="width:170px;"></div>
+        <span class="tz-note">当前时间为 UTC-3 时区</span>
+      </div>
+      <div class="row">
+        <div class="label" style="width:170px; white-space:nowrap;">次数过期天数(天)</div>
+        <input class="wide-inp" value="1">
+      </div>
+      <div class="row">
+        <div class="label" style="width:170px; white-space:nowrap;">每日最多获取次数上限</div>
+        <input class="wide-inp" value="5">
+      </div>
+      <div class="row">
+        <div class="label" style="width:170px; white-space:nowrap;">奖池总金额</div>
+        <input class="wide-inp" value="1000">
+      </div>
+    </div></div>
+    <div class="footer"><button class="btn primary">确 认</button></div>
+    <div style="margin:14px 20px; color:#909399; font-size:13px; line-height:2;">
+      <div>· 转盘功能开关已放在下方展示区，且该开关只负责当前「每日基础送」活动</div>
+    </div>
+  </div>
+
+  <!-- 获取规则（图3） -->
+  <div class="mview" id="m-get">
+    <div class="card"><div class="card-body">
+      <div class="collapse-item">
+        <div class="collapse-head" onclick="toggleCollapse(this)">
+          <span class="arrow">›</span>
+          <span class="collapse-title">每日基础抽奖次数</span>
+          <span style="flex:1;"></span>
+          <div class="switch" onclick="event.stopPropagation(); this.classList.toggle('on')"></div>
+        </div>
+        <div class="collapse-sub">每位用户每日登录即可获得的免费次数</div>
+      </div>
+    </div></div>
+    <div class="footer"><button class="btn primary">确 认</button></div>
+    <div style="margin:14px 20px; color:#909399; font-size:13px; line-height:2;">· 去掉之前多余的活动展示</div>
+  </div>
+
+  <!-- 转盘规则 -->
+  <div class="mview" id="m-wheel"><div class="card"><div class="placeholder">「转盘规则」此处待配置</div></div></div>
+
+  <!-- 入口规则 -->
+  <div class="mview" id="m-entry"><div class="card"><div class="placeholder">「入口规则」此处待配置</div></div></div>
+
+</div>
+</div>
+
+<!-- ============ 大转盘记录 ============ -->
+<div class="view" id="view-record">
+<div class="wrap" style="max-width:1500px;">
+
+  <div class="subtabs2">
+    <div class="t2 active" onclick="showRec('reward', this)">奖励记录</div>
+    <div class="t2" onclick="showRec('member', this)">会员记录</div>
+    <div class="t2" onclick="showRec('times', this)">次数获取记录</div>
+  </div>
+
+  <!-- 奖励记录 -->
+  <div class="rec-view show" id="rec-reward">
+    <div class="card"><div class="card-body">
+      <div class="search-bar">
+        <select class="inp" style="width:140px;"><option>奖励ID</option></select>
+        <input class="inp" placeholder="请输入奖励ID" style="width:200px;">
+        <select class="inp" style="width:160px;"><option>奖励币种</option></select>
+        <select class="inp" style="width:180px;" onchange="switchRewardTable(this.value)"><option value="base">每日基础送</option><option value="reg">注册充值转化送</option></select>
+        <span style="flex:1;"></span>
+        <button class="btn">重 置</button>
+        <button class="btn primary">查 询</button>
+      </div>
+      <div class="toolbar"><button class="btn">导 出</button><span class="ic">⟳</span><span class="ic">⊤</span><span class="ic">⚙</span></div>
+      <div id="rewardTableA" style="display:none;">
+      <table class="rtable">
+        <thead><tr><th>序号</th><th>奖励ID</th><th>触发概率</th><th>奖励币种</th><th>中奖次数</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td class="link">1</td><td>0.80</td><td>BRL</td><td>64</td></tr>
+          <tr><td>2</td><td class="link">2</td><td>0.10</td><td>BRL</td><td>10</td></tr>
+          <tr><td>3</td><td class="link">3</td><td>0.05</td><td>BRL</td><td>5</td></tr>
+          <tr><td>4</td><td class="link">4</td><td>0.03</td><td>BRL</td><td>3</td></tr>
+          <tr><td>5</td><td class="link">5</td><td>0.02</td><td>BRL</td><td>2</td></tr>
+          <tr><td>6</td><td class="link">6</td><td>0.00</td><td>BRL</td><td>1</td></tr>
+          <tr><td>7</td><td class="link">7</td><td>0.00</td><td>BRL</td><td>1</td></tr>
+          <tr><td>8</td><td class="link">8</td><td>0.00</td><td>BRL</td><td>0</td></tr>
+        </tbody>
+      </table>
+      <div class="pager">共 8 条数据<span class="page-num">1</span>50条/页</div>
+      </div>
+
+      <div id="rewardTableB">
+      <table class="rtable">
+        <thead><tr><th>序号</th><th>奖励ID</th><th>奖励名称</th><th>奖励币种</th><th>奖池金额</th><th>中奖次数</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td class="link">1</td><td>5</td><td>BRL</td><td>320</td><td>64</td></tr>
+          <tr><td>2</td><td class="link">2</td><td>20</td><td>BRL</td><td>200</td><td>10</td></tr>
+          <tr><td>3</td><td class="link">3</td><td>50</td><td>BRL</td><td>250</td><td>5</td></tr>
+          <tr><td>4</td><td class="link">4</td><td>100</td><td>BRL</td><td>300</td><td>3</td></tr>
+          <tr><td>5</td><td class="link">5</td><td>200</td><td>BRL</td><td>400</td><td>2</td></tr>
+        </tbody>
+      </table>
+      <div class="pager">共 5 条数据<span class="page-num">1</span>50条/页</div>
+      </div>
+      <div style="margin:8px 0 0; color:#909399; font-size:13px; line-height:2;">· 新增「活动类型」下拉框</div>
+    </div></div>
+  </div>
+
+  <!-- 会员记录 -->
+  <div class="rec-view" id="rec-member">
+    <div class="card"><div class="card-body">
+      <div class="search-bar">
+        <select class="inp" style="width:130px;"><option>会员ID</option></select>
+        <input class="inp" placeholder="请输入会员ID" style="width:180px;">
+        <select class="inp" style="width:150px;"><option selected>全部</option><option>每日基础送</option><option>注册充值转化送</option></select>
+        <select class="inp" style="width:140px;"><option>抽奖时间</option></select>
+        <input class="inp" placeholder="抽奖时间(开始)" style="width:150px;"><span style="color:#909399;">→</span><input class="inp" placeholder="抽奖时间(结束)" style="width:150px;">
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <span class="tz-note">当前时间为 UTC-3 时区</span>
+        <span><button class="btn">重 置</button><button class="btn primary">查 询</button></span>
+      </div>
+      <div class="toolbar"><button class="btn">导 出</button><span class="ic">⟳</span><span class="ic">⊤</span><span class="ic">⚙</span></div>
+      <table class="rtable">
+        <thead><tr><th>序号</th><th>会员ID</th><th>会员账号</th><th>抽奖时间</th><th>次数来源</th><th>奖金金额</th><th>奖励发放时间</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td class="link">25386421</td><td class="link">11912412421</td><td>2026-06-10 03:36:41 (UTC-3)</td><td>每日基础送</td><td>5</td><td>2026-06-10 03:36:41 (UTC-3)</td></tr>
+          <tr><td>2</td><td class="link">25386421</td><td class="link">11912412421</td><td>2026-06-10 03:36:38 (UTC-3)</td><td>每日基础送</td><td>5</td><td>2026-06-10 03:36:38 (UTC-3)</td></tr>
+          <tr><td>3</td><td class="link">57580073</td><td class="link">11911223344</td><td>2026-06-10 03:35:44 (UTC-3)</td><td>每日基础送</td><td>5</td><td>2026-06-10 03:35:44 (UTC-3)</td></tr>
+          <tr><td>4</td><td class="link">57580073</td><td class="link">11911223344</td><td>2026-06-10 03:35:30 (UTC-3)</td><td>每日基础送</td><td>5</td><td>2026-06-10 03:35:30 (UTC-3)</td></tr>
+        </tbody>
+      </table>
+      <div class="pager">共 4 条数据<span class="page-num">1</span>50条/页</div>
+      <div style="margin:8px 0 0; color:#909399; font-size:13px; line-height:2;">· 活动类型新增「全部」（默认为全部），并去掉之前下拉框中没有的活动</div>
+    </div></div>
+  </div>
+
+  <!-- 次数获取记录 -->
+  <div class="rec-view" id="rec-times">
+    <div class="card"><div class="card-body">
+      <div class="search-bar">
+        <select class="inp" style="width:130px;"><option>会员ID</option></select>
+        <input class="inp" placeholder="请输入会员ID" style="width:180px;">
+        <select class="inp" style="width:150px;"><option selected>全部</option><option>每日基础送</option><option>注册充值转化送</option></select>
+        <select class="inp" style="width:130px;"><option>状态</option></select>
+        <input class="inp" placeholder="失效次数时间(开始)" style="width:160px;"><span style="color:#909399;">→</span><input class="inp" placeholder="失效次数时间(结束)" style="width:160px;">
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <span class="tz-note">当前时间为 UTC-3 时区</span>
+        <span><button class="btn">重 置</button><button class="btn primary">查 询</button></span>
+      </div>
+      <div class="toolbar"><button class="btn">导 出</button><span class="ic">⟳</span><span class="ic">⊤</span><span class="ic">⚙</span></div>
+      <table class="rtable">
+        <thead><tr><th>会员ID</th><th>会员账号</th><th>获取次数数量</th><th>状态</th><th>获取次数时间</th><th>次数来源</th><th>次数失效时间</th></tr></thead>
+        <tbody>
+          <tr><td>25386421</td><td>11912412421</td><td>5</td><td>失效(超出获取上限)</td><td>2026-06-10 03:36:15 (UTC-3)</td><td>每日基础送</td><td>2026-06-11 00:00:00 (UTC-3)</td></tr>
+          <tr><td>25386421</td><td>11912412421</td><td>2</td><td>已使用</td><td>2026-06-10 03:36:15 (UTC-3)</td><td>每日基础送</td><td>2026-06-11 00:00:00 (UTC-3)</td></tr>
+          <tr><td>25386421</td><td>11912412421</td><td>3</td><td>过期(超出使用天数)</td><td>2026-06-10 03:36:15 (UTC-3)</td><td>每日基础送</td><td>2026-06-11 00:00:00 (UTC-3)</td></tr>
+          <tr><td>81188152</td><td>11914725836</td><td>5</td><td>失效(超出获取上限)</td><td>2026-06-10 03:05:17 (UTC-3)</td><td>每日基础送</td><td>2026-06-11 00:00:00 (UTC-3)</td></tr>
+          <tr><td>81188152</td><td>11914725836</td><td>5</td><td>过期(超出使用天数)</td><td>2026-06-10 03:05:17 (UTC-3)</td><td>每日基础送</td><td>2026-06-11 00:00:00 (UTC-3)</td></tr>
+          <tr><td>38510743</td><td>51940315268</td><td>4</td><td>过期(超出使用天数)</td><td>2026-06-10 02:43:26 (UTC-3)</td><td>每日基础送</td><td>2026-06-11 00:00:00 (UTC-3)</td></tr>
+        </tbody>
+      </table>
+      <div class="pager">共 6 条数据<span class="page-num">1</span>50条/页</div>
+      <div style="margin:8px 0 0; color:#909399; font-size:13px; line-height:2;">· 活动类型新增「全部」（默认为全部），并去掉之前下拉框中没有的活动</div>
+    </div></div>
+  </div>
+
+</div>
+</div>
+
+<!-- ============ 转盘引导活动（本次活动全部配置） ============ -->
+<div class="view show" id="view-guide">
+<div class="wrap">
+
+  <div class="subtabs2">
+    <div class="t2" onclick="showRule('base', this)">基础规则</div>
+    <div class="t2 active" onclick="showRule('get', this)">获取规则</div>
+    <div class="t2" onclick="showRule('wheel', this)">转盘规则</div>
+    <div class="t2" onclick="showRule('entry', this)">入口规则</div>
+  </div>
+
+  <div class="rule-view" id="rule-base">
+    <div class="card">
+      <div class="card-title">一、基础设置</div>
+      <div class="card-body">
+        <div class="row">
+          <div class="label bl">转盘功能开关</div>
+          <div class="switch on" onclick="this.classList.toggle('on')"></div>
+        </div>
+        <div class="row">
+          <div class="label req bl">活动有效期</div>
+          <input class="inp sm" placeholder="0"><span class="suffix">小时</span>
+        </div>
+        <div class="row">
+          <div class="label bl" style="white-space:nowrap;">转盘次数清零时间</div>
+          <span class="txt">每日</span><input class="inp mid" value="23:59:59">
+        </div>
+      </div>
+    </div>
+    <div class="footer"><button class="btn primary">保 存 设 置</button></div>
+    <div style="margin:14px 20px; color:#909399; font-size:13px; line-height:2;">
+      <div>1. 转盘开关只负责控制「注册充值转化转盘」</div>
+      <div>2. 活动有效期以小时为单位输入，客户端根据小时换算展示剩余时间，格式 XX天XX时XX分XX秒</div>
+      <div>3. 点击清零时间弹出时间框</div>
+    </div>
+  </div>
+  <div class="rule-view" id="rule-wheel">
+    <div class="card">
+      <div class="card-title">转盘规则</div>
+      <div class="card-body">
+        <div class="row">
+          <div class="label">活动转盘数量</div>
+          <select class="inp" style="width:240px;">
+            <option selected>8</option><option>4</option><option>6</option><option>10</option><option>12</option>
+          </select>
+        </div>
+        <div class="row" style="align-items:flex-start;">
+          <div class="label" style="padding-top:8px;">设定转盘配置</div>
+          <div style="flex:1;">
+            <table class="wheel-table">
+              <thead><tr>
+                <th style="width:60px;">序号</th><th>随机奖金</th><th>触发概率</th>
+                <th style="width:90px;">转盘颜色</th><th style="width:110px;">转盘文字</th><th style="width:130px;">转盘奖励图片</th>
+              </tr></thead>
+              <tbody>
+                <tr><td>1</td><td><div class="switch" style="margin:0 auto;" onclick="this.classList.toggle('on')"></div></td><td><input value="0"></td><td><span class="color-box" style="background:#f00;"></span></td><td><span class="link">点击设置</span></td><td><span class="link">点击设置</span></td></tr>
+                <tr><td>2</td><td><div class="switch on" style="margin:0 auto;" onclick="this.classList.toggle('on')"></div></td><td><input value="25"></td><td><span class="color-box" style="background:#f5476b;"></span></td><td><span class="link">点击设置</span></td><td><span class="link">点击设置</span></td></tr>
+                <tr><td>3</td><td><div class="switch" style="margin:0 auto;" onclick="this.classList.toggle('on')"></div></td><td><input value="0"></td><td><span class="color-box" style="background:#f00;"></span></td><td><span class="link">点击设置</span></td><td><span class="link">点击设置</span></td></tr>
+                <tr><td>4</td><td><div class="switch on" style="margin:0 auto;" onclick="this.classList.toggle('on')"></div></td><td><input value="25"></td><td><span class="color-box" style="background:#ef8a9c;"></span></td><td><span class="link">点击设置</span></td><td><span class="link">点击设置</span></td></tr>
+                <tr><td>5</td><td><div class="switch" style="margin:0 auto;" onclick="this.classList.toggle('on')"></div></td><td><input value="0"></td><td><span class="color-box" style="background:#f00;"></span></td><td><span class="link">点击设置</span></td><td><span class="link">点击设置</span></td></tr>
+                <tr><td>6</td><td><div class="switch on" style="margin:0 auto;" onclick="this.classList.toggle('on')"></div></td><td><input value="25"></td><td><span class="color-box" style="background:#f5a8ba;"></span></td><td><span class="link">点击设置</span></td><td><span class="link">点击设置</span></td></tr>
+                <tr><td>7</td><td><div class="switch" style="margin:0 auto;" onclick="this.classList.toggle('on')"></div></td><td><input value="0"></td><td><span class="color-box" style="background:#f5476b;"></span></td><td><span class="link">点击设置</span></td><td><span class="link">点击设置</span></td></tr>
+                <tr><td>8</td><td><div class="switch" style="margin:0 auto;" onclick="this.classList.toggle('on')"></div></td><td><input value="0"></td><td><span class="color-box" style="background:#f5a8ba;"></span></td><td><span class="link">点击设置</span></td><td><span class="link">点击设置</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div style="width:230px; flex-shrink:0; margin-left:16px; padding-top:8px; color:#909399; font-size:13px; line-height:1.9;">
+            <div>1. 转盘数量下拉框为 4 / 6 / 8 / 10 / 12，默认 8</div>
+            <div style="margin-top:8px;">2. 转盘配置：序号、随机奖金开关、触发概率输入框、转盘颜色、转盘文字、转盘奖励图片</div>
+            <div style="margin-top:8px;">3. 活动弹框内容：对应客户端下方弹出的弹框里的内容，点击可编辑</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-body">
+        <div class="row" style="align-items:flex-start;">
+          <div class="label">转盘图片配置</div>
+          <div style="display:flex; gap:36px; flex-wrap:wrap;">
+            <div class="upload-col">
+              <div class="upload-title">转盘装饰图片上传</div>
+              <div class="upload-meta">格式：jpg、png、jpeg、webp<br>大小：不超过10M<br>尺寸：1020 × 800 px</div>
+              <button class="btn primary">语言设置</button>
+            </div>
+            <div class="upload-col">
+              <div class="upload-title">转盘指针上传</div>
+              <div class="upload-meta">格式：jpg、png、jpeg、webp<br>大小：不超过10M<br>尺寸：1020 × 800 px</div>
+              <button class="btn primary">语言设置</button>
+            </div>
+            <div class="upload-col">
+              <div class="upload-title">转盘底部图片上传</div>
+              <div class="upload-meta">格式：jpg、png、jpeg、webp<br>大小：不超过10M<br>尺寸：1020 × 800 px</div>
+              <button class="btn primary">语言设置</button>
+            </div>
+          </div>
+        </div>
+        <div class="row" style="align-items:flex-start; margin-top:6px;">
+          <div class="label">奖励图片配置</div>
+          <div style="display:flex; gap:36px; flex-wrap:wrap;">
+            <div class="upload-col">
+              <div class="upload-title">奖励底图上传</div>
+              <div class="upload-meta">格式：jpg、png、jpeg、webp<br>大小：不超过10M<br>尺寸：1020 × 800 px</div>
+              <button class="btn primary">语言设置</button>
+            </div>
+            <div class="upload-col">
+              <div class="upload-title">奖励图片上传</div>
+              <div class="upload-meta">格式：jpg、png、jpeg、webp<br>大小：不超过10M<br>尺寸：1020 × 800 px</div>
+              <button class="btn primary">语言设置</button>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="label">奖励文字内容</div>
+          <button class="btn primary">编辑奖励文字内容</button>
+        </div>
+        <div class="row">
+          <div class="label">活动内容</div>
+          <button class="btn primary">编辑活动内容</button>
+        </div>
+        <div class="row">
+          <div class="label">活动弹框内容</div>
+          <button class="btn primary">编辑活动弹框内容</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer"><button class="btn primary">确 认</button></div>
+  </div>
+  <div class="rule-view" id="rule-entry">
+    <div class="card">
+      <div class="card-title">入口规则</div>
+      <div class="card-body">
+        <div class="row" style="align-items:flex-start;">
+          <div class="label" style="width:160px; white-space:nowrap; padding-top:6px;">获得转盘次数后</div>
+          <div>
+            <div style="margin-bottom:10px;"><label class="ck"><input type="checkbox" checked>获取次数时</label><span class="help" data-tip="用户每次获得新的次数时，都会立即弹出">?</span></div>
+            <div style="margin-bottom:10px;"><label class="ck"><input type="checkbox" checked>首存成功</label><input class="inp sm" placeholder="" style="width:60px; margin:0 6px;"><span class="txt">分钟后回到大厅首页弹</span></div>
+            <div><label class="ck"><input type="checkbox" checked>首存后再次进入首页时弹出</label></div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="label" style="width:160px; white-space:nowrap;">是否开启悬浮图</div>
+          <div class="switch on" onclick="this.classList.toggle('on')"></div>
+        </div>
+      </div>
+    </div>
+    <div class="footer"><button class="btn primary">确 认</button></div>
+    <div style="margin:14px 20px; color:#909399; font-size:13px; line-height:2;">
+      <div>1. 可设置首存后 X 分钟后弹转盘，可复选</div>
+      <div>2. 首存后再次进入首页时，可复选</div>
+      <div>3. 悬浮框开启 / 关闭按钮</div>
+    </div>
+  </div>
+
+  <div class="rule-view show" id="rule-get">
+
+  <div class="wtree-panel">
+    <div class="pt">📋 注册充值转化大转盘（需求结构）</div>
+    <ul class="wtree">
+      <li><span class="n head">转盘活动奖励金额及稽核要求</span>
+        <ul>
+          <li><span class="n">奖励金额后台配置</span>
+            <ul>
+              <li><span class="n">首次转动时获得的金额</span></li>
+              <li><span class="n">达成后可获得金额</span></li>
+              <li><span class="n">例：给 8 元（业主自定）以上兑换一次，但只抽中 7.44（业主自定）</span></li>
+            </ul>
+          </li>
+          <li><span class="n">稽核倍数后台配置</span></li>
+        </ul>
+      </li>
+      <li><span class="n head">转盘活动有效期</span>
+        <ul><li><span class="n">后台配置，输入时长（单位小时），客户端换算展示剩余时间 XX天XX时XX分XX秒</span></li></ul>
+      </li>
+      <li><span class="n head">大转盘次数获取途径</span>
+        <ul>
+          <li><span class="n">可配置·复选勾选</span></li>
+          <li><span class="n">好友邀请：邀请 1 个好友获得 1 次</span>
+            <ul>
+              <li><span class="n"><span class="r">隐形限制条件</span>（复选，勾选才计；不向用户说明，用户找到时才解释）</span>
+                <ul>
+                  <li><span class="n">存款：存款达到 XX 元</span></li>
+                  <li><span class="n">流水：流水达到 XX</span></li>
+                </ul>
+              </li>
+            </ul>
+          </li>
+          <li><span class="n">每次充值：每次充值获得 1 次（金额不明示）/ 每次存款达到 XX 元</span></li>
+          <li><span class="n">有效流水：每 X 有效流水获得 1 次</span></li>
+          <li><span class="n">每日签到：每天签到获得 1 次</span></li>
+          <li><span class="n">转盘次数每日 23:59:59 清零</span></li>
+        </ul>
+      </li>
+      <li><span class="n head">转盘彩金</span>
+        <ul><li><span class="n">进度达 100% 时，奖励彩金自动发放到用户账户</span></li></ul>
+      </li>
+      <li><span class="n head">大转盘功能实现</span>
+        <ul><li><span class="n">沿用现有转盘功能复制一套，再按本次注册充值转化要求改造</span></li></ul>
+      </li>
+      <li><span class="n head">大转盘每次转动所得金额</span>
+        <ul><li><span class="n">根据上述途径支持分阶梯配置化</span></li></ul>
+      </li>
+      <li><span class="n head">大转盘奖励产出机制</span>
+        <ul>
+          <li><span class="n">每轮活动首次转动 奖励金额 X 元 ~ Y 元（X、Y 后台可配置）</span></li>
+          <li><span class="n">转盘奖励进度条分两个</span>
+            <ul>
+              <li><span class="n head">「每日活跃抽奖」进度条</span>
+                <ul>
+                  <li><span class="n">名称：每日活跃抽奖</span></li>
+                  <li><span class="n">达成条件：近三天存款 50+ / 三天流水 500+ / 近 3 天签到 3 次 → 给最终金额 8~10 元</span></li>
+                  <li><span class="n">N 天内存款达到 X 元 解锁剩余 A%（N、X 可配置）</span>
+                    <ul>
+                      <li><span class="n">每次充值达到 XX 给 1 次转动（产出规则程序写死，产品提供）</span></li>
+                      <li><span class="n">充值总额达 X 后再充值，每次仍给 1 次</span></li>
+                      <li><span class="n">启动 PDD 方式：每次转动只给一点点</span></li>
+                    </ul>
+                  </li>
+                  <li><span class="n">N 天内有效流水达到 X 解锁剩余 B%（N、X 可配置）</span>
+                    <ul>
+                      <li><span class="n">每 X/N 流水给 1 次转动</span></li>
+                      <li><span class="n">流水达 X 后继续打，每 X/N 仍给 1 次</span></li>
+                      <li><span class="n">启动 PDD 方式：每次转动只给一点点</span></li>
+                    </ul>
+                  </li>
+                  <li><span class="n">N 天内签到 Y 次 解锁剩余 C%（N、X 可配置）</span>
+                    <ul>
+                      <li><span class="n">每次签到给 1 次转动</span></li>
+                      <li><span class="n">签到达标后继续签到，每次仍给 1 次</span></li>
+                      <li><span class="n">启动 PDD 方式：每次转动只给一点点</span></li>
+                    </ul>
+                  </li>
+                  <li><span class="n">是否可重复</span>
+                    <ul>
+                      <li><span class="n">可以：配置可重复领取次数；达成后再转动再出一个进度条；领取满后不再给</span></li>
+                      <li><span class="n">不可以：每轮只能领 1 次；达成后不再给转动次数</span></li>
+                    </ul>
+                  </li>
+                </ul>
+              </li>
+              <li><span class="n head">「好友邀请抽奖」进度条</span>
+                <ul>
+                  <li><span class="n">名称：好友邀请抽奖</span></li>
+                  <li><span class="n">达成条件：推荐成功用户（存款+流水）→ 给最终金额 8~10 元</span></li>
+                  <li><span class="n">推荐 N 人</span>
+                    <ul>
+                      <li><span class="n">N 可配置</span></li>
+                      <li><span class="n">推荐是否有效按存款、流水要求判断（均满足才算有效推荐）</span></li>
+                      <li><span class="n">N&gt;1 时，每个有效推荐转动后增加百分比 = 剩余百分比 / N</span>
+                        <ul>
+                          <li><span class="n">每次随机一个增加百分比</span></li>
+                          <li><span class="n">N 次后达到 100%</span></li>
+                        </ul>
+                      </li>
+                      <li><span class="n">推荐附加条件</span>
+                        <ul>
+                          <li><span class="n">存款要求（勾选项，勾选时填存款金额要求）</span></li>
+                          <li><span class="n">流水要求（勾选项，勾选时填有效流水要求）</span></li>
+                        </ul>
+                      </li>
+                    </ul>
+                  </li>
+                  <li><span class="n"><span class="r">注意：此进度条可重复完成</span>，达成 1 次领取后可再送一个转盘，触发好友邀请抽奖进度条</span></li>
+                  <li><span class="n">是否可重复</span>
+                    <ul>
+                      <li><span class="n">可以：配置可重复领取次数；达成后再转动再出一个进度条；领取满后不再给</span></li>
+                      <li><span class="n">不可以：每轮只能领 1 次；达成后不再给转动次数</span></li>
+                    </ul>
+                  </li>
+                </ul>
+              </li>
+            </ul>
+          </li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+
+  <!-- 一、奖金设置 -->
+  <div class="card">
+    <div class="card-title">一、奖金设置</div>
+    <div class="card-body">
+      <div class="row">
+        <div class="label req">充值获得金额</div>
+        <input class="inp sm" placeholder="0"><span class="tilde">~</span>
+        <input class="inp sm" placeholder="0"><span class="suffix">元</span>
+        <div class="label">引导充值金额</div>
+        <input class="inp sm" placeholder="0"><span class="tilde">~</span>
+        <input class="inp sm" placeholder="0"><span class="suffix">元</span>
+      </div>
+      <div class="row">
+        <div class="label" style="visibility:hidden;">占位</div>
+        <span class="note">引导充值金额 需 &gt; 充值获得金额</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 三、稽核要求 -->
+  <div class="card">
+    <div class="card-title">二、稽核要求</div>
+    <div class="card-body">
+      <div class="row">
+        <div class="label req">稽核倍数</div>
+        <input class="inp sm" placeholder="0"><span class="suffix">倍</span>
+        <div class="label">稽核方式</div>
+        <label class="rd"><input type="radio" name="heji" checked>赠金</label>
+        <label class="rd"><input type="radio" name="heji">赠金 + 本金</label>
+      </div>
+    </div>
+  </div>
+
+  <!-- 四、次数获取途径 -->
+  <div class="card">
+    <div class="card-title">三、大转盘次数获取途径</div>
+    <div class="card-body">
+      <!-- 条件一 -->
+      <div class="cond-group">
+        <div class="gname">〔条件一〕</div>
+        <div class="row" style="margin-bottom:12px;">
+          <label class="ck"><input type="checkbox" checked>好友邀请</label>
+          <span class="txt">邀请</span><input class="inp sm" value="1">
+          <span class="txt">个好友获得</span><input class="inp sm" value="1">
+          <span class="txt">次转盘机会</span>
+        </div>
+        <div class="row" style="margin-bottom:0;">
+          <label class="ck"><input type="checkbox">存款 ≥</label>
+          <input class="inp sm" placeholder="0"><span class="suffix">元</span>
+          <label class="ck"><input type="checkbox">流水 ≥</label>
+          <input class="inp sm" placeholder="0">
+          <span class="txt" style="color:#909399;margin-left:8px;">（隐形条件，不向用户公示）</span>
+        </div>
+      </div>
+
+      <!-- 条件二 -->
+      <div class="cond-group">
+        <div class="gname">〔条件二〕（可多选）</div>
+        <div class="row" style="margin-bottom:12px;">
+          <label class="ck"><input type="checkbox">每次充值 ≥</label>
+          <input class="inp sm" placeholder="0">
+          <span class="txt">可获得 1 次转盘机会</span>
+        </div>
+        <div class="row" style="margin-bottom:12px;">
+          <label class="ck"><input type="checkbox">有效流水 ≥</label>
+          <input class="inp sm" placeholder="0">
+          <span class="txt">可获得 1 次转盘机会</span>
+        </div>
+        <div class="row" style="margin-bottom:0;">
+          <label class="ck"><input type="checkbox">每日签到</label>
+          <span class="txt">近</span><input class="inp sm" placeholder="0">
+          <span class="txt">天内签到</span><input class="inp sm" placeholder="0">
+          <span class="txt">次 可获得 1 次转盘机会</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 五、进度条配置 -->
+  <div class="card">
+    <div class="card-title">四、进度条配置（两个进度条各自独立达成 · 初始 0%）</div>
+    <div class="card-body">
+      <!-- 进度条1 -->
+      <div class="progress-block">
+        <span class="pname">进度条 1 · 每日活跃抽奖</span>
+        <div class="unlock-row">
+          <label class="ck"><input type="checkbox"></label>
+          <span class="txt">近</span><input class="inp sm" placeholder="0"><span class="txt">天内 存款 ≥</span>
+          <input class="inp sm" placeholder="0"><span class="txt">元 &nbsp;权重占比</span>
+          <input class="inp sm" placeholder="0"><span class="txt">%</span>
+        </div>
+        <div class="unlock-row">
+          <label class="ck"><input type="checkbox"></label>
+          <span class="txt">近</span><input class="inp sm" placeholder="0"><span class="txt">天内 有效流水 ≥</span>
+          <input class="inp sm" placeholder="0"><span class="txt">&nbsp;权重占比</span>
+          <input class="inp sm" placeholder="0"><span class="txt">%</span>
+        </div>
+        <div class="unlock-row">
+          <label class="ck"><input type="checkbox"></label>
+          <span class="txt">近</span><input class="inp sm" placeholder="0"><span class="txt">天内 签到</span>
+          <input class="inp sm" placeholder="0"><span class="txt">次 &nbsp;权重占比</span>
+          <input class="inp sm" placeholder="0"><span class="txt">%</span>
+        </div>
+        <div class="unlock-row" style="margin-top:6px;">
+          <span class="txt">是否可重复领取：</span>
+          <label class="rd"><input type="radio" name="repeat1" checked onclick="toggleRepeat(1,true)">可以</label>
+          <label class="rd"><input type="radio" name="repeat1" onclick="toggleRepeat(1,false)">不可以</label>
+          <span class="txt">重复领取次数</span><input class="inp sm" id="repeatInp1" placeholder="0"><span class="txt">次</span>
+        </div>
+      </div>
+
+      <!-- 进度条2 -->
+      <div class="progress-block">
+        <span class="pname">进度条 2 · 好友邀请抽奖</span>
+        <div class="unlock-row" style="margin-top:6px;">
+          <span class="txt">近</span><input class="inp sm" placeholder="0"><span class="txt">天内 邀请人数 ≥</span>
+          <input class="inp sm" placeholder="0"><span class="txt">人</span>
+        </div>
+        <div class="unlock-row">
+          <label class="ck"><input type="checkbox">存款 ≥</label>
+          <input class="inp sm" placeholder="0"><span class="suffix">元</span>
+          <label class="ck"><input type="checkbox">流水 ≥</label>
+          <input class="inp sm" placeholder="0">
+          <span class="txt" style="color:#909399;margin-left:8px;">（隐形条件，不向用户公示）</span>
+        </div>
+        <div class="unlock-row" style="margin-top:6px;">
+          <span class="txt">是否可重复领取：</span>
+          <label class="rd"><input type="radio" name="repeat2" checked onclick="toggleRepeat(2,true)">可以</label>
+          <label class="rd"><input type="radio" name="repeat2" onclick="toggleRepeat(2,false)">不可以</label>
+          <span class="txt">重复领取次数</span><input class="inp sm" id="repeatInp2" placeholder="0"><span class="txt">次</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <button class="btn primary">保 存 设 置</button>
+  </div>
+
+  </div>
+
+</div>
+</div>
+
+<script>
+  function showView(name, el){
+    document.querySelectorAll('.view').forEach(v=>v.classList.remove('show'));
+    document.getElementById('view-'+name).classList.add('show');
+    document.querySelectorAll('.subtabs .t').forEach(t=>t.classList.remove('active'));
+    el.classList.add('active');
+  }
+  function ph(el){ alert('「'+el.innerText+'」为占位标签，本原型聚焦转盘引导活动'); }
+  function toggleRepeat(group, canRepeat){
+    document.getElementById('repeatInp'+group).disabled = !canRepeat;
+  }
+  function showRule(name, el){
+    document.querySelectorAll('.rule-view').forEach(v=>v.classList.remove('show'));
+    document.getElementById('rule-'+name).classList.add('show');
+    el.parentNode.querySelectorAll('.t2').forEach(t=>t.classList.remove('active'));
+    el.classList.add('active');
+  }
+  function showRec(name, el){
+    document.querySelectorAll('.rec-view').forEach(v=>v.classList.remove('show'));
+    document.getElementById('rec-'+name).classList.add('show');
+    el.parentNode.querySelectorAll('.t2').forEach(t=>t.classList.remove('active'));
+    el.classList.add('active');
+  }
+  function showM(name, el){
+    document.querySelectorAll('.mview').forEach(v=>v.classList.remove('show'));
+    document.getElementById('m-'+name).classList.add('show');
+    el.parentNode.querySelectorAll('.t2').forEach(t=>t.classList.remove('active'));
+    el.classList.add('active');
+  }
+  function toggleCollapse(el){
+    el.querySelector('.arrow').classList.toggle('open');
+  }
+  function switchRewardTable(v){
+    document.getElementById('rewardTableA').style.display = (v==='reg') ? 'block' : 'none';
+    document.getElementById('rewardTableB').style.display = (v==='base') ? 'block' : 'none';
+  }
+</script>
+</body>
+</html>
